@@ -8,6 +8,9 @@ variables:
   GIT_DEPTH: "0"
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # cache-locatie
 
+tags:
+  - hva
+
 cache:
   paths:
     - .m2/repository
