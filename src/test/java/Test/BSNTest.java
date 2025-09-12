@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class BSNTest {
+class BSNTest {
 
     @Test
     void validNineDigitBsn_returnsTrue() {

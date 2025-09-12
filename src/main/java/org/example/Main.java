@@ -1,30 +1,32 @@
 package org.example;
 
 import java.util.Scanner;
+import java.util.logging.Logger;
 
 public class Main {
+    private static final Logger LOG = Logger.getLogger(Main.class.getName());
+
     public static void main(String[] args) {
-        System.out.println("BSN checker. Typ een BSN ('q' om te stoppen).");
+        LOG.info("BSN checker. Typ een BSN ('q' om te stoppen).");
 
-        //try-with-resources sluit de scanner als ik q doe of stopt
+        // try-with-resources sluit de scanner netjes af
         try (Scanner sc = new Scanner(System.in)) {
-            while (true) {
-                System.out.print("Voer BSN in: ");
-                if (!sc.hasNextLine()) break;
-                String input = sc.nextLine();
-                if (input == null) break;
+            while (sc.hasNextLine()) {
+                LOG.info("Voer BSN in:");
+                String s = sc.nextLine().trim();
 
-                String s = input.trim();
-                if (s.equalsIgnoreCase("q")) break;
+                if ("q".equalsIgnoreCase(s)) {
+                    break;
+                }
 
                 if (BSNValidator.isValid(s)) {
-                    System.out.println("GOED: geldig BSN");
+                    LOG.info("GOED: geldig BSN");
                 } else {
-                    System.out.println("ONGELDIG: probeer opnieuw");
+                    LOG.info("ONGELDIG: probeer opnieuw");
                 }
             }
         }
 
-        System.out.println("BSNCHEKKER gestopt.");
+        LOG.info("BSNCHEKKER gestopt.");
     }
 }

@@ -1,6 +1,10 @@
 package org.example;
 
 public class BSNValidator {
+
+    //nu kan er geen new gemaakt worden
+    private BSNValidator() {
+    }
     public static boolean isValid(String input) {
         if (input == null) {
             return false;
