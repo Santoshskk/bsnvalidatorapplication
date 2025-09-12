@@ -1,29 +1,31 @@
 image: maven:3-eclipse-temurin-17
 
-variables:
-  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
-  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
-
 stages:
-  - build-sonar
+  - build
+  - sonar
 
+variables:
+  GIT_DEPTH: "0"
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # cache-locatie
 
-build-sonar:
-  stage: build-sonar
+cache:
+  paths:
+    - .m2/repository
+    - .sonar/cache
 
-
-  cache:
-    policy: pull-push
-    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
-    paths:
-      - "${SONAR_USER_HOME}/cache"
-      - sonar-scanner/
-
+build:
+  stage: build
   script:
-    - mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+    - mvn -B clean verify
+
+sonar:
+  stage: sonar
+  script:
+    - mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+      -Dsonar.host.url="http://oege.ie.hva.nl:9001" \
+      -Dsonar.token="b5kI0_-Jyo8JMfdAOecjwW86MQp1OjRxcwk.01.0z1swy5yb" \
   allow_failure: true
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'master'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'develop'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
