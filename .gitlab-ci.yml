@@ -4,28 +4,31 @@ stages:
   - build
   - sonar
 
-default:
-  tags:
-    - hva
-  cache:
-    paths:
-      - .m2/repository
-      - .sonar/cache
-  variables:
-    GIT_DEPTH: "0"
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+
+variables:
+  GIT_DEPTH: "0"
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+
+
+cache:
+  paths:
+    - .m2/repository
+    - .sonar/cache
 
 build:
   stage: build
+  tags: [hva]
   script:
     - mvn -B clean verify
 
 sonar:
   stage: sonar
+  tags: [hva]
   script:
     - mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
       -Dsonar.host.url="$SONAR_HOST_URL" \
       -Dsonar.token="$SONAR_TOKEN" \
+      -Dsonar.projectKey="$SONAR_PROJECT_KEY"
   allow_failure: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
