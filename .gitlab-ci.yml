@@ -4,17 +4,16 @@ stages:
   - build
   - sonar
 
-variables:
-  GIT_DEPTH: "0"
-  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # cache-locatie
-
-tags:
-  - hva
-
-cache:
-  paths:
-    - .m2/repository
-    - .sonar/cache
+default:
+  tags:
+    - hva
+  cache:
+    paths:
+      - .m2/repository
+      - .sonar/cache
+  variables:
+    GIT_DEPTH: "0"
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
 
 build:
   stage: build
@@ -31,4 +30,5 @@ sonar:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
     - if: '$CI_COMMIT_BRANCH == "develop"'
