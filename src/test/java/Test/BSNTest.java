@@ -4,19 +4,25 @@ import org.example.BSNValidator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-
+/**
+ * - AAA (Arrange, Act, Assert) met commentblokken.
+ * - FIRST: snel (timeout), onafhankelijk (1 assert per testcase), repeatable, self-validating, timely.
+ * - Right-BICEP (subset die zinvol is): Right, Boundaries, Cross-checking, Errors, Performance.
+ * - CORRECT (subset): Conformance, Range/Length, Existence.
+ */
 class BSNTest {
 
-//Right
-    @ParameterizedTest(name = "Goed als BSN  9 numbers heeft")
-    @ValueSource(strings = { "816088445", "236684589", "330979255" })
-    void validNineDigitBsn_returnsTrue(String input) {
+//Right boundery cross-check
+    @ParameterizedTest(name = "moet true geven als het voldoet aan(9-cijferig, 8-cijferig+0 ervoor met separators)")
+    @ValueSource(strings = { "816088445", "236684589", "330979255", "10000008", "10000021", "816 088 445", "816-088-445" })
+    void forValidInputs_returnsTrue(String input) {
         // Arrange
         // Act
         boolean actual = BSNValidator.isValid(input);
@@ -24,45 +30,13 @@ class BSNTest {
         assertTrue(actual);
     }
 
-//cross-check
-    @ParameterizedTest(name = "goed ok als heeft het spatie en streepje")
-    @ValueSource(strings = { "816 088 445", "816-088-445" })
-    void validWithSeparators_spacesAndDashes_areAllowed(String input) {
-        // Arrange
-        // Act
-        boolean actual = BSNValidator.isValid(input);
-        // Assert
-        assertTrue(actual);
-    }
-
-    //boundery
-    @ParameterizedTest(name = "als het 8 nummers heeft dan 0 ervoor")
-    @ValueSource(strings = { "10000008", "10000021" })
-    void eightDigitInput_becomesValidWhenZeroPutInFront(String input) {
-        // Arrange
-        // Act
-        boolean actual = BSNValidator.isValid(input);
-        // Assert
-        assertTrue(actual);
-    }
 
     //False BSN
 
-    //confermance
-    @ParameterizedTest(name = "als het geen nummer is ongeldig")
-    @ValueSource(strings = { "12A45B789", "abc", "1234abc789" })
-    void nonDigits_returnFalse(String input) {
-        // Arrange
-        // Act
-        boolean actual = BSNValidator.isValid(input);
-        // Assert
-        assertFalse(actual);
-    }
-
-    //range length
-    @ParameterizedTest(name = "als het te lang of tekort is ongeldig")
-    @ValueSource(strings = { "1234567", "1234567890" })
-    void wrongLength_returnFalse(String input) {
+    //confermance length right
+    @ParameterizedTest(name = "als het geen nummer, het te lang of te kort is of verkeerde checksum is ongeldig")
+    @ValueSource(strings = { "12A45B789", "abc", "1234abc789",  "1234567", "1234567890", "123456789", "111111111"  })
+    void nonDigitsOrWrongLength_returnFalse(String input) {
         // Arrange
         // Act
         boolean actual = BSNValidator.isValid(input);
@@ -80,16 +54,6 @@ class BSNTest {
         assertFalse(actual);
     }
 
-    //right
-    @ParameterizedTest(name = "als het verkeerde checksumis dan  ongeldig")
-    @ValueSource(strings = { "123456789", "111111111" })
-    void wrongChecksum_returnFalse(String input) {
-        // Arrange
-        // Act
-        boolean actual = BSNValidator.isValid(input);
-        // Assert
-        assertFalse(actual);
-    }
 
     @Test
     void emptyOrNondigits_returnsFalse() {
