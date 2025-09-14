@@ -12,6 +12,12 @@ Student number: 500904843
 
 ```
 Place here the results of the following command:
+60cfb60x 2025-09-14     docs - added screenshots
+0d433afx 2025-09-14     chore - change pom
+73b4f84x 2025-09-14     docs - added screenshots
+d100ebfx 2025-09-14     chore - backslash removed
+2b75f37x 2025-09-14     chore - changed the pom for coverage in sonar and now also the gitlabci
+291adc7x 2025-09-14     chore - changed the pom for coverage in sonar
 d1b4a9ex 2025-09-12     test - removed an import
 c58e8f6x 2025-09-12     test - removed duplicade code pointed out by SonarQube 
 9655834x 2025-09-12     test - made the code look cleaner
