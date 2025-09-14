@@ -11,7 +11,9 @@ Student number: 500904843
 ### 1. Git log
 
 ```
-Place here the results of the following command: 
+Place here the results of the following command:
+d1b4a9ex 2025-09-12     test - removed an import
+c58e8f6x 2025-09-12     test - removed duplicade code pointed out by SonarQube 
 9655834x 2025-09-12     test - made the code look cleaner
 b60537dx 2025-09-12     test - Fixed all my test to code checklist criteria also added screenshots
 139a081x 2025-09-12     refactor - changed points given by SonarQube
