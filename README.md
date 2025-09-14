@@ -48,6 +48,9 @@ A dated screenshot of the overview of the following  quality gates(https://docs.
 I saw alot of issues with the use of systemOutPrint so form now on i know that if you use logger it better.
 I also leard that SounarQube can be very usefull because it also detects small coding mistakes for example
 the private constructor i totally forgot about that.
+
+I had 4 test classes that were duplicates. Sonar showed me a way to add the duplicate methodes all together.
+I find it better for the code but in my opinion it looks more organized if you separate each test.
 ### 3. Test Driven Development
 
 Your best test class code snippets with a rationale why the unit tests are “good” tests.  Provide a link to the Test class and the class under test in Git.
@@ -81,9 +84,12 @@ Your best test class code snippets with a rationale why the unit tests are “go
 
 Screenshots of the code reviews you have performed on code of another student as comments in Gitlab: Provide a link to the comments in Gitlab.
 
-![](/replace-this-with-path-to-your-png-file/screenshot-code-reviews.png) 
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.15.33.png)
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.14.45.png) 
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.16.22.png)
 
-[link-to-comments-you-gave](/somerepo/path-to-file)
+[link-to-comments-you-gave](https://gitlab.fdmci.hva.nl/se-specialization-25-26-semester-1/tse2/ryan-jay-takkenberg/bsn-test/-/merge_requests/4)
 
+[link-of-the-comments-ryan-gave-on-my-code](https://gitlab.fdmci.hva.nl/se-specialization-25-26-semester-1/tse2/santosh-kakkar/bsnvalidatorapplication/-/merge_requests/1)
 
 
