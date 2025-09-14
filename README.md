@@ -59,6 +59,8 @@ the private constructor i totally forgot about that.
 
 I had 4 test classes that were duplicates. Sonar showed me a way to add the duplicate methodes all together.
 I find it better for the code but in my opinion it looks more organized if you separate each test.
+
+I found out that my covarege was 0% this was because of the main so i excluded it.
 ### 3. Test Driven Development
 
 Your best test class code snippets with a rationale why the unit tests are “good” tests.  Provide a link to the Test class and the class under test in Git.
