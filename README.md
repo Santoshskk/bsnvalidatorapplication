@@ -1,93 +1,105 @@
-# BSNValidatorApplication
+## Student Information
 
+First Name: Santosh 
 
+Last Name: Kakkar
 
-## Getting started
+Student number: 500904843
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Assignment 1
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### 1. Git log
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.fdmci.hva.nl/se-specialization-25-26-semester-1/tse2/santosh-kakkar/bsnvalidatorapplication.git
-git branch -M main
-git push -uf origin main
+Place here the results of the following command:
+60cfb60x 2025-09-14     docs - added screenshots
+0d433afx 2025-09-14     chore - change pom
+73b4f84x 2025-09-14     docs - added screenshots
+d100ebfx 2025-09-14     chore - backslash removed
+2b75f37x 2025-09-14     chore - changed the pom for coverage in sonar and now also the gitlabci
+291adc7x 2025-09-14     chore - changed the pom for coverage in sonar
+d1b4a9ex 2025-09-12     test - removed an import
+c58e8f6x 2025-09-12     test - removed duplicade code pointed out by SonarQube 
+9655834x 2025-09-12     test - made the code look cleaner
+b60537dx 2025-09-12     test - Fixed all my test to code checklist criteria also added screenshots
+139a081x 2025-09-12     refactor - changed points given by SonarQube
+f39562bx 2025-09-12     fix - gitlab-ci script all on one line
+dcb4e39x 2025-09-12     chore - reorderd structure of gitlab-ci
+1774a5ex 2025-09-12     chore - Sonar permission on branch fixed
+efe2571x 2025-09-12     chore - .gitlab-ci change 17 to 21
+ae040dfx 2025-09-12     chore - pom.xml changed 17 to 21
+13469bdx 2025-09-12     chore - change of structure in build 
+6c18297x 2025-09-12     chore - hva runner not responding
+99598ffx 2025-09-12     chore - hva runner not responding
+56dc7b5x 2025-09-12     chore - HVA runner added
+eb54c03x 2025-09-12     chore - SonarQubetokens leak fixed
+19095dax 2025-09-12     chore - SonarQubetokens added
+3dfa334x 2025-09-12     chore - SonarQube setup
+7f60931x 2025-09-12     Unversiond Files
+2a9468ax 2025-09-12     feat - BSNVAlidator working and changes to main made
+570898fx 2025-09-12     test - setup tests
+81b9332x 2025-09-12     refactor - Initial commit
+
 ```
 
-## Integrate with your tools
+### 2. Sonarqube
 
-- [ ] [Set up project integrations](https://gitlab.fdmci.hva.nl/se-specialization-25-26-semester-1/tse2/santosh-kakkar/bsnvalidatorapplication/-/settings/integrations)
+A dated screenshot of the overview of the following  quality gates(https://docs.sonarqube.org/latest/user-guide/quality-gates/): Reliability, Security,Maintainability, Coverage and Duplications. Provide a short discussion of the results.
 
-## Collaborate with your team
+![](src/img/Scherm­afbeelding 2025-09-12 om 20.25.04.png)
+![](src/img/Scherm­afbeelding 2025-09-12 om 20.25.47.png)
+![](src/img/Scherm­afbeelding 2025-09-12 om 23.30.34.png)
+![](src/img/Scherm­afbeelding 2025-09-12 om 21.35.40.png)
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.42.47.png)
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.43.04.png)
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+I saw alot of issues with the use of systemOutPrint so form now on i know that if you use logger it better.
+I also leard that SounarQube can be very usefull because it also detects small coding mistakes for example
+the private constructor i totally forgot about that.
 
-## Test and Deploy
+I had 4 test classes that were duplicates. Sonar showed me a way to add the duplicate methodes all together.
+I find it better for the code but in my opinion it looks more organized if you separate each test.
 
-Use the built-in continuous integration in GitLab.
+I found out that my covarege was 0% this was because of the main so i excluded it.
+### 3. Test Driven Development
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Your best test class code snippets with a rationale why the unit tests are “good” tests.  Provide a link to the Test class and the class under test in Git.
 
-***
+```java
+// performance alle checks onder 1s
+@Test
+@DisplayName("Performance: alle validaties onder 1 seconde")
+    void performance_underOneSecond() {
+            // Arrange
+            String[] samples = {
+            "816088445", "236684589", "330979255",
+            "816-088-445", "816 088 445",
+            "1234567", "1234567890", "000000000",
+            "12A45B789", "abc", "", "   "
+            };
+            // Act + Assert
+            assertTimeout(Duration.ofSeconds(1), () -> {
+            for (String s : samples) {
+            BSNValidator.isValid(s);
+            }
+            });
+            }
+```
 
-# Editing this README
+[link-to-your-class-under-test](src/main/java/org/example/BSNValidator.java)
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+[link-to-your-test-class](src/test/java/Test/BSNTest.java)
 
-## Suggestions for a good README
+### 4. Code Reviews
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Screenshots of the code reviews you have performed on code of another student as comments in Gitlab: Provide a link to the comments in Gitlab.
 
-## Name
-Choose a self-explaining name for your project.
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.15.33.png)
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.14.45.png) 
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.16.22.png)
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+[link-to-comments-you-gave](https://gitlab.fdmci.hva.nl/se-specialization-25-26-semester-1/tse2/ryan-jay-takkenberg/bsn-test/-/merge_requests/4)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+[link-of-the-comments-ryan-gave-on-my-code](https://gitlab.fdmci.hva.nl/se-specialization-25-26-semester-1/tse2/santosh-kakkar/bsnvalidatorapplication/-/merge_requests/1)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
