@@ -44,6 +44,8 @@ A dated screenshot of the overview of the following  quality gates(https://docs.
 ![](src/img/Scherm­afbeelding 2025-09-12 om 20.25.47.png)
 ![](src/img/Scherm­afbeelding 2025-09-12 om 23.30.34.png)
 ![](src/img/Scherm­afbeelding 2025-09-12 om 21.35.40.png)
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.42.47.png)
+![](src/img/Scherm­afbeelding 2025-09-14 om 18.43.04.png)
 
 I saw alot of issues with the use of systemOutPrint so form now on i know that if you use logger it better.
 I also leard that SounarQube can be very usefull because it also detects small coding mistakes for example
