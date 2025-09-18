@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/bsnvalidatorapplication.iml" filepath="$PROJECT_DIR$/.idea/bsnvalidatorapplication.iml" />
+      <module fileurl="file://$PROJECT_DIR$/BSNValidator.iml" filepath="$PROJECT_DIR$/BSNValidator.iml" />
     </modules>
   </component>
 </project>
