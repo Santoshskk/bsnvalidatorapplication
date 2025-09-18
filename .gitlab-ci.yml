@@ -4,7 +4,14 @@ variables:
   GIT_DEPTH: "0"
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
 
-stages: [build-sonar]
+stages: [build-sonar, test]
+
+test:
+  stage: test
+  tags:
+    - hva
+  script:
+    - mvn test
 
 build-sonar:
   stage: build-sonar
