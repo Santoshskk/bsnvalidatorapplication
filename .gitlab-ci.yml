@@ -1,6 +1,6 @@
 image: maven:3-eclipse-temurin-21
 
-stages: [test, sonar, image, deploy, notify]
+stages: [test, sonar, image, deploy]
 
 variables:
   GIT_DEPTH: "0"
@@ -30,30 +30,41 @@ sonar:
   stage: sonar
   tags: [hva]
   script:
-    - mvn -B clean verify && mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.2.0.4988:sonar -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN"
+    - >
+      mvn -B clean verify &&
+      mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.2.0.4988:sonar
+      -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN"
 
 # ---------- BUILD IMAGE (Kaniko) ----------
 build_image:
   stage: image
   needs: ["sonar"]
-  tags: [hva]                    
+  tags: [hva]
   image:
     name: gcr.io/kaniko-project/executor:latest
     entrypoint: [""]
   script:
     - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - /kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile "$CI_PROJECT_DIR/Dockerfile" --destination "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" --destination "$CI_REGISTRY_IMAGE:latest"
+    # gebruik single quotes + '"$VAR"' zodat YAML veilig blijft
+    - >
+      echo '{"auths":{"'"$CI_REGISTRY"'":{"username":"'"$CI_REGISTRY_USER"'","password":"'"$CI_REGISTRY_PASSWORD"'"}}}'
+      > /kaniko/.docker/config.json
+    - >
+      /kaniko/executor
+      --context "$CI_PROJECT_DIR"
+      --dockerfile "$CI_PROJECT_DIR/Dockerfile"
+      --destination "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+      --destination "$CI_REGISTRY_IMAGE:latest"
 
 # ---------- SSH DEPLOYS ----------
 .deploy_tpl: &deploy_tpl
   stage: deploy
   needs: ["build_image"]
   image: alpine:3.20
-  tags: [hva]                   
+  tags: [hva]
   before_script:
     - apk add --no-cache openssh-client
-    - eval $(ssh-agent -s)
+    - eval "$(ssh-agent -s)"
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - ssh-keyscan -H "$TARGET_HOST" >> ~/.ssh/known_hosts
 
@@ -61,7 +72,12 @@ deploy_dev:
   <<: *deploy_tpl
   except: [main, tags]
   script:
-    - ssh "$TARGET_USER@$TARGET_HOST" "docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD && cd /srv/dev && docker compose pull && docker compose up -d --remove-orphans"
+    - >
+      ssh "$TARGET_USER@$TARGET_HOST"
+      "docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD &&
+       cd /srv/dev &&
+       docker compose pull &&
+       docker compose up -d --remove-orphans"
   after_script:
     - echo "Dev URL: http://$TARGET_HOST:8081"
 
@@ -70,7 +86,12 @@ deploy_acc:
   only: [main]
   when: manual
   script:
-    - ssh "$TARGET_USER@$TARGET_HOST" "docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD && cd /srv/acc && docker compose pull && docker compose up -d --remove-orphans"
+    - >
+      ssh "$TARGET_USER@$TARGET_HOST"
+      "docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD &&
+       cd /srv/acc &&
+       docker compose pull &&
+       docker compose up -d --remove-orphans"
   after_script:
     - echo "ACC URL: http://$TARGET_HOST:8082"
 
@@ -79,14 +100,11 @@ deploy_prod:
   only: [tags]
   when: manual
   script:
-    - ssh "$TARGET_USER@$TARGET_HOST" "docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD && cd /srv/prod && docker compose pull && docker compose up -d --remove-orphans"
+    - >
+      ssh "$TARGET_USER@$TARGET_HOST"
+      "docker login $CI_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD &&
+       cd /srv/prod &&
+       docker compose pull &&
+       docker compose up -d --remove-orphans"
   after_script:
     - echo "PROD URL: http://$TARGET_HOST:8083"
-
-# ---------- MAIL BIJ FAILURES ----------
-notify_on_failure:
-  stage: notify
-  image: curlimages/curl:8.9.1
-  when: on_failure
-  script:
-    - curl -s -X POST "https://api.mailgun.net/v3/$MAILGUN_DOMAIN/messages" -u "api:$MAILGUN_API_KEY" -F from="CI <ci@$MAILGUN_DOMAIN>" -F to="$DEV_TEAM_EMAILS" -F subject="CI FAILED: $CI_PROJECT_PATH @ $CI_COMMIT_REF_NAME ($CI_COMMIT_SHORT_SHA)" -F text="Pipeline failure in stage: $CI_JOB_STAGE. Commit: $CI_COMMIT_TITLE"
