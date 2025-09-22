@@ -3,8 +3,9 @@ package org.example;
 import java.util.Scanner;
 import java.util.logging.Logger;
 
-public class Main {
-    private static final Logger LOG = Logger.getLogger(Main.class.getName());
+
+public class ConsoleMain {
+    private static final Logger LOG = Logger.getLogger(ConsoleMain.class.getName());
 
     public static void main(String[] args) {
         LOG.info("BSN checker. Typ een BSN ('q' om te stoppen).");

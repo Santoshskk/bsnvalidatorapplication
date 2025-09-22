@@ -1,0 +1,46 @@
+# === Maven ===
+/target/
+/pom.xml.tag
+/pom.xml.releaseBackup
+/pom.xml.versionsBackup
+/pom.xml.next
+/release.properties
+/dependency-reduced-pom.xml
+/buildNumber.properties
+.mvn/timing.properties
+
+# === Java ===
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# === IntelliJ IDEA ===
+/.idea/
+*.iml
+*.iws
+/out/
+
+# === Logs ===
+logs/
+*.log
+*.pid
+
+# === Test/Coverage (vaak al in target/) ===
+surefire-reports/
+failsafe-reports/
+.jacoco/
+*.exec
+
+# === OS ===
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# === Optioneel (andere IDE's) ===
+.vscode/
+.project
+.classpath
+.settings/
