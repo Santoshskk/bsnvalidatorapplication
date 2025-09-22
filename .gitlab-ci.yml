@@ -45,7 +45,6 @@ build_image:
     entrypoint: [""]
   script:
     - mkdir -p /kaniko/.docker
-    # gebruik single quotes + '"$VAR"' zodat YAML veilig blijft
     - >
       echo '{"auths":{"'"$CI_REGISTRY"'":{"username":"'"$CI_REGISTRY_USER"'","password":"'"$CI_REGISTRY_PASSWORD"'"}}}'
       > /kaniko/.docker/config.json
@@ -71,6 +70,9 @@ build_image:
 deploy_dev:
   <<: *deploy_tpl
   except: [main, tags]
+  environment:
+    name: dev
+    url: "http://$TARGET_HOST:8081"
   script:
     - >
       ssh "$TARGET_USER@$TARGET_HOST"
@@ -78,13 +80,14 @@ deploy_dev:
        cd /srv/dev &&
        docker compose pull &&
        docker compose up -d --remove-orphans"
-  after_script:
-    - echo "Dev URL: http://$TARGET_HOST:8081"
 
 deploy_acc:
   <<: *deploy_tpl
   only: [main]
   when: manual
+  environment:
+    name: acc
+    url: "http://$TARGET_HOST:8082"
   script:
     - >
       ssh "$TARGET_USER@$TARGET_HOST"
@@ -92,13 +95,14 @@ deploy_acc:
        cd /srv/acc &&
        docker compose pull &&
        docker compose up -d --remove-orphans"
-  after_script:
-    - echo "ACC URL: http://$TARGET_HOST:8082"
 
 deploy_prod:
   <<: *deploy_tpl
   only: [tags]
   when: manual
+  environment:
+    name: prod
+    url: "http://$TARGET_HOST:8083"
   script:
     - >
       ssh "$TARGET_USER@$TARGET_HOST"
@@ -106,5 +110,3 @@ deploy_prod:
        cd /srv/prod &&
        docker compose pull &&
        docker compose up -d --remove-orphans"
-  after_script:
-    - echo "PROD URL: http://$TARGET_HOST:8083"
