@@ -1,14 +1,17 @@
+# Ik gebruik een Maven image met Java 21 om te bouwen en te testen
 image: maven:3-eclipse-temurin-21
 
+# Ik wil 4 stages: testen -> sonar -> image bouwen -> deployen
 stages: [test, sonar, image, deploy]
 
+# Ik zet algemene variables voor git diepte en sonar
 variables:
   GIT_DEPTH: "0"
-  # Ik laat de sonar-cache in de workspace schrijven
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-  # Zet dit op jouw SonarQube URL (bijv. http://sonarqube.school.local:9000)
+  # Zet deze op jullie eigen SonarQube URL, NIET op sonarcloud
   SONAR_HOST_URL: "http://<JULLIE-SONARQUBE-HOST>:<PORT>"
 
+# Ik cache maven deps en sonar cache zodat het sneller is
 cache:
   key: "m2-${CI_COMMIT_REF_SLUG}"
   paths:
@@ -17,31 +20,34 @@ cache:
   policy: pull-push
 
 # ---------- TEST ----------
+# In deze job run ik mijn unittests met Maven
 test:
   stage: test
-  tags: [hva]           # Ik draai op de HvA runner
+  tags: [hva]
   script:
-    - mvn -B test       # Ik run unittests
+    - mvn -B test
   artifacts:
     when: always
     reports:
-      junit: target/surefire-reports/*.xml  # Ik publiceer testresultaten in GitLab
+      junit: target/surefire-reports/*.xml
 
 # ---------- SONAR ----------
+# In deze job bouw ik én stuur ik een analyse naar onze SonarQube server
 sonar:
   stage: sonar
   tags: [hva]
   script:
     - >
-      # Ik bouw + verifieer en doe daarna een Sonar analyse tegen onze SonarQube server
       mvn -B clean verify &&
       mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.2.0.4988:sonar
-      -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN"
+      -Dsonar.host.url="$SONAR_HOST_URL"
+      -Dsonar.token="$SONAR_TOKEN"
       -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
-  # Als je server projectKey eist, voeg ook toe:
-  #   -Dsonar.projectKey=<jouw-key>
+  # Als SonarQube een projectKey verplicht:
+  #  -Dsonar.projectKey=BSNValidatorApplication
 
 # ---------- BUILD IMAGE (Kaniko) ----------
+# In deze job bouw ik de Docker image en push ik die naar de GitLab Container Registry
 build_image:
   stage: image
   needs: ["sonar"]
@@ -50,13 +56,13 @@ build_image:
     name: gcr.io/kaniko-project/executor:latest
     entrypoint: [""]
   script:
-    - mkdir -p /kaniko/.docker
+    # ik maak een docker config met het GitLab job token
     - >
-      # Ik login bij de GitLab Container Registry met het job token (geen extra secrets nodig)
+      mkdir -p /kaniko/.docker
+    - >
       echo '{"auths":{"'"$CI_REGISTRY"'":{"username":"gitlab-ci-token","password":"'"$CI_JOB_TOKEN"'"}}}'
       > /kaniko/.docker/config.json
     - >
-      # Ik bouw de Docker image uit Dockerfile en push 2 tags: commit-short en latest
       /kaniko/executor
       --context "$CI_PROJECT_DIR"
       --dockerfile "$CI_PROJECT_DIR/Dockerfile"
@@ -64,6 +70,7 @@ build_image:
       --destination "$CI_REGISTRY_IMAGE:latest"
 
 # ---------- SSH DEPLOYS ----------
+# Dit is een template: hiermee log ik via SSH in op mijn EC2 en kan ik daar docker compose uitvoeren
 .deploy_tpl: &deploy_tpl
   stage: deploy
   needs: ["build_image"]
@@ -72,12 +79,11 @@ build_image:
   before_script:
     - apk add --no-cache openssh-client
     - eval "$(ssh-agent -s)"
-    # Ik laad mijn private key uit de CI variable (volledig inclusief BEGIN/END)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    # Ik trust de host key (anders interactive prompt)
     - ssh-keyscan -H "$TARGET_HOST" >> ~/.ssh/known_hosts
 
-# Dev: elke branch behalve main/tags
+# ---------- DEV DEPLOY ----------
+# In deze job deploy ik automatisch naar /srv/dev op EC2 voor alle branches behalve main en tags
 deploy_dev:
   <<: *deploy_tpl
   except: [main, tags]
@@ -86,14 +92,14 @@ deploy_dev:
     url: "http://$TARGET_HOST:8081"
   script:
     - >
-      # Ik log via SSH in op EC2 en draai docker compose pull + up in /srv/dev
       ssh "$TARGET_USER@$TARGET_HOST"
       "docker login $CI_REGISTRY -u gitlab-ci-token -p $CI_JOB_TOKEN &&
        cd /srv/dev &&
        docker compose pull &&
        docker compose up -d --remove-orphans"
 
-# Acceptatie: handmatig vanaf main
+# ---------- ACC DEPLOY ----------
+# In deze job kan ik handmatig vanaf main naar /srv/acc deployen
 deploy_acc:
   <<: *deploy_tpl
   only: [main]
@@ -109,7 +115,8 @@ deploy_acc:
        docker compose pull &&
        docker compose up -d --remove-orphans"
 
-# Productie: handmatig op tags
+# ---------- PROD DEPLOY ----------
+# In deze job deploy ik handmatig vanaf een tag naar /srv/prod
 deploy_prod:
   <<: *deploy_tpl
   only: [tags]
